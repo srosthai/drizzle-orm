@@ -1065,7 +1065,20 @@ export function haveSameKeys(left: Record<string, unknown>, right: Record<string
 }
 
 /** @internal */
+export function assertColumnKeysExist(table: Table, values: Record<string, unknown>): void {
+	const columns = table[Table.Symbol.Columns];
+
+	for (const key of Object.keys(values)) {
+		if (!Object.prototype.hasOwnProperty.call(columns, key)) {
+			throw new Error(`Column "${key}" does not exist in table "${getTableName(table)}"`);
+		}
+	}
+}
+
+/** @internal */
 export function mapUpdateSet(table: Table, values: Record<string, unknown>): UpdateSet {
+	assertColumnKeysExist(table, values);
+
 	const entries = Object.entries(values).filter(([, value]) => value !== undefined);
 
 	if (entries.length === 0) {

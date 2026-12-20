@@ -16,7 +16,7 @@ import { QueryPromise } from '~/query-promise.ts';
 import type { Placeholder, Query, SQLWrapper } from '~/sql/sql.ts';
 import { SQL } from '~/sql/sql.ts';
 import { type InferInsertModel, type InferSelectModel, Table } from '~/table.ts';
-import type { DrizzleTypeError } from '~/utils.ts';
+import { assertColumnKeysExist, type DrizzleTypeError } from '~/utils.ts';
 import type { AnyMsSqlColumn } from '../columns/common.ts';
 import { orderOutputFields } from '../utils.ts';
 import { QueryBuilder } from './query-builder.ts';
@@ -133,6 +133,9 @@ export class MsSqlInsertBuilder<
 		values = Array.isArray(values) ? values : [values];
 		if (values.length === 0) {
 			throw new Error('values() must be called with at least one value');
+		}
+		for (const value of values) {
+			assertColumnKeysExist(this.table, value);
 		}
 		return new MsSqlInsertBase(
 			this.table,

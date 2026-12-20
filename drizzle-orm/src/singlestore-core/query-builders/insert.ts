@@ -16,7 +16,7 @@ import type { Placeholder, Query, SQL, SQLWrapper } from '~/sql/sql.ts';
 import { sql } from '~/sql/sql.ts';
 import type { InferInsertModel, InferModelFromColumns } from '~/table.ts';
 import { Table } from '~/table.ts';
-import { type DrizzleTypeError, mapUpdateSet } from '~/utils.ts';
+import { assertColumnKeysExist, type DrizzleTypeError, mapUpdateSet } from '~/utils.ts';
 import type { AnySingleStoreColumn } from '../columns/common.ts';
 import type { SelectedFieldsOrdered } from './select.types.ts';
 import type { SingleStoreUpdateSetSource } from './update.ts';
@@ -92,6 +92,9 @@ export class SingleStoreInsertBuilder<
 		values = Array.isArray(values) ? values : [values];
 		if (values.length === 0) {
 			throw new Error('values() must be called with at least one value');
+		}
+		for (const value of values) {
+			assertColumnKeysExist(this.table, value);
 		}
 		return new SingleStoreInsertBase(
 			this.table,

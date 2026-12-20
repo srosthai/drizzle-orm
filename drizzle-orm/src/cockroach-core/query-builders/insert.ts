@@ -20,7 +20,7 @@ import type { Subquery } from '~/subquery.ts';
 import type { InferInsertModel } from '~/table.ts';
 import { getTableName, Table } from '~/table.ts';
 import { tracer } from '~/tracing.ts';
-import { type DrizzleTypeError, mapUpdateSet, orderSelectedFields } from '~/utils.ts';
+import { assertColumnKeysExist, type DrizzleTypeError, mapUpdateSet, orderSelectedFields } from '~/utils.ts';
 import type { AnyCockroachColumn, CockroachColumn } from '../columns/common.ts';
 import { QueryBuilder } from './query-builder.ts';
 import type { SelectedFieldsOrdered, SelectedFieldsReturning } from './select.types.ts';
@@ -131,6 +131,9 @@ export class CockroachInsertBuilder<
 		values = Array.isArray(values) ? values : [values];
 		if (values.length === 0) {
 			throw new Error('values() must be called with at least one value');
+		}
+		for (const value of values) {
+			assertColumnKeysExist(this.table, value);
 		}
 		return new CockroachInsertBase(
 			this.table,

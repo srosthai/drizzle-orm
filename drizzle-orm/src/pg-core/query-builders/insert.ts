@@ -18,7 +18,13 @@ import { SQL, sql } from '~/sql/sql.ts';
 import type { Subquery } from '~/subquery.ts';
 import type { InferInsertModel } from '~/table.ts';
 import { getTableName, Table } from '~/table.ts';
-import { type Assume, type DrizzleTypeError, mapUpdateSet, orderSelectedFields } from '~/utils.ts';
+import {
+	assertColumnKeysExist,
+	type Assume,
+	type DrizzleTypeError,
+	mapUpdateSet,
+	orderSelectedFields,
+} from '~/utils.ts';
 import type { AnyPgColumn, PgColumn } from '../columns/common.ts';
 import { prepareMutation } from './prepare.ts';
 import { QueryBuilder } from './query-builder.ts';
@@ -156,6 +162,9 @@ export class PgInsertBuilder<
 		values = Array.isArray(values) ? values : [values] as any[];
 		if (values.length === 0) {
 			throw new Error('values() must be called with at least one value');
+		}
+		for (const value of values) {
+			assertColumnKeysExist(this.table, value);
 		}
 
 		const builder = new this.builder(

@@ -10,7 +10,13 @@ import type { SQLiteSession } from '~/sqlite-core/session.ts';
 import { SQLiteTable } from '~/sqlite-core/table.ts';
 import type { Subquery } from '~/subquery.ts';
 import { type InferInsertModel, Table } from '~/table.ts';
-import { type Assume, type DrizzleTypeError, mapUpdateSet, orderSelectedFields } from '~/utils.ts';
+import {
+	assertColumnKeysExist,
+	type Assume,
+	type DrizzleTypeError,
+	mapUpdateSet,
+	orderSelectedFields,
+} from '~/utils.ts';
 import type { AnySQLiteColumn, SQLiteColumn } from '../columns/common.ts';
 import { QueryBuilder } from './query-builder.ts';
 import type { SelectedFieldsOrdered, SelectedFieldsReturning } from './select.types.ts';
@@ -128,6 +134,9 @@ export class SQLiteInsertBuilder<
 		values = Array.isArray(values) ? values : [values];
 		if (values.length === 0) {
 			throw new Error('values() must be called with at least one value');
+		}
+		for (const value of values) {
+			assertColumnKeysExist(this.table, value);
 		}
 		// if (values.length > 1 && values.some((t) => Object.keys(t).length === 0)) {
 		// 	throw new Error(

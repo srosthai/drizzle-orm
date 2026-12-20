@@ -15,7 +15,7 @@ import type { CommentInput, Placeholder, Query, SQLWrapper } from '~/sql/sql.ts'
 import { SQL, sql } from '~/sql/sql.ts';
 import type { InferInsertModel, InferModelFromColumns } from '~/table.ts';
 import { Table } from '~/table.ts';
-import { type Assume, type DrizzleTypeError, mapUpdateSet } from '~/utils.ts';
+import { assertColumnKeysExist, type Assume, type DrizzleTypeError, mapUpdateSet } from '~/utils.ts';
 import type { AnyMySqlColumn } from '../columns/common.ts';
 import { QueryBuilder } from './query-builder.ts';
 import type { SelectedFieldsOrdered } from './select.types.ts';
@@ -142,6 +142,9 @@ export class MySqlInsertBuilder<
 		values = Array.isArray(values) ? values : [values];
 		if (values.length === 0) {
 			throw new Error('values() must be called with at least one value');
+		}
+		for (const value of values) {
+			assertColumnKeysExist(this.table, value);
 		}
 		return new this.builder(
 			this.table,
